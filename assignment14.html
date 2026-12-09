@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment 14 - Potion Shop | Cory Foraker</title>
+<!-- Cory Foraker - Web Systems at Daytona State College -->
+<style>
+/* Website layout */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: 0;
+    background: #f9f9f9;
+    color: #20241e;
+}
+header {
+    background: #20241e;
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.logo img { width: 100px; height: auto; display: block; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav > ul { display: flex; flex-wrap: wrap; gap: 4px; }
+nav li { position: relative; }
+nav a { display: block; color: white; text-decoration: none; font-weight: bold; padding: 10px 14px; }
+nav a:hover, nav a:focus-visible { color: #c89b32; background: #343a30; }
+nav .dropdown { display: none; position: absolute; top: 100%; left: 0; min-width: 170px; background: #20241e; z-index: 10; box-shadow: 0 4px 8px #0003; }
+nav li:hover > .dropdown, nav li:focus-within > .dropdown { display: block; }
+nav .dropdown a { white-space: nowrap; }
+main { max-width: 840px; margin: 30px auto; padding: 25px; background: white; border-radius: 8px; }
+main > h1 { margin: 0 0 15px; color: #20241e; font-size: 1.65rem; }
+footer { text-align: center; padding: 20px; margin-top: 40px; font-size: .9rem; color: #c89b32; background: #20241e; }
+@media (max-width: 700px) {
+    header { padding: 1rem; flex-direction: column; }
+    nav > ul { justify-content: center; }
+    nav a { padding: 8px 10px; }
+    main { margin: 15px 10px; padding: 15px; }
+    main > h1 { font-size: 1.4rem; }
+    nav .dropdown { min-width: 150px; max-height: 55vh; overflow-y: auto; }
+    #potion-shop { padding: 12px; }
+}
+
+/* Potion Shop game */
+#potion-shop { max-width: 620px; margin: 25px auto; padding: 20px; background: #fff; border: 1px solid #ddd; border-radius: 8px; }
+#potion-shop * { box-sizing: border-box; }
+#potion-shop [hidden] { display: none !important; }
+#potion-shop .shop-banner { background: #20241e; color: #ead6a0; text-align: center; padding: 20px; border-radius: 6px; }
+#potion-shop .shop-banner h2 { margin: 0 0 10px; }
+#potion-shop .shelf { background: #423b2e; border-bottom: 8px solid #9d7e50; border-radius: 4px; padding: 12px; font-size: 32px; letter-spacing: 12px; }
+#potion-shop .shop-screen { text-align: center; }
+#potion-shop button { font: inherit; background: #20241e; color: white; border: 1px solid #20241e; border-radius: 5px; padding: 10px 15px; margin: 5px; cursor: pointer; }
+#potion-shop button:hover:not(:disabled) { background: #465341; }
+#potion-shop button:focus-visible { outline: 3px solid #b18b3e; outline-offset: 3px; }
+#potion-shop button:disabled { cursor: default; opacity: .8; }
+#potion-shop .mode-button { display: block; width: 100%; margin: 10px 0; text-align: left; }
+#potion-shop .mode-button span { display: block; font-size: .9rem; font-weight: normal; margin-top: 4px; }
+#potion-shop .question-card { background: #f3f1eb; padding: 15px; margin: 15px 0; border-radius: 5px; }
+#potion-shop #potion-icon { font-size: 50px; }
+#potion-shop #potion-name { margin: 5px 0; }
+#potion-shop #progress-info { display: flex; flex-wrap: wrap; justify-content: space-between; margin: 15px 0; }
+#potion-shop #answers { display: flex; flex-wrap: wrap; justify-content: center; }
+#potion-shop #answers button { flex: 1 1 95px; }
+#potion-shop .correct { color: #24642f; }
+#potion-shop .incorrect { color: #a42d2d; }
+#potion-shop button.correct-answer { background: #24642f; border-color: #24642f; }
+#potion-shop button.wrong-answer { background: #a42d2d; border-color: #a42d2d; }
+#potion-shop #final-percent { font-size: 3rem; margin: 8px 0; }
+#potion-shop progress { width: 100%; height: 18px; accent-color: #465341; }
+#potion-shop .results-row { display: flex; justify-content: space-around; gap: 10px; margin: 15px 0; }
+#potion-shop .results-row strong { display: block; font-size: 1.5rem; }
+#potion-shop .secondary { background: white; color: #20241e; }
+#potion-shop .secondary:hover:not(:disabled) { background: #e9e9e9; }
+@media (max-width: 700px) {
+    #potion-shop { padding: 12px; margin: 15px auto; }
+    #potion-shop .shelf { letter-spacing: 3px; font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<header>
+    <a class="logo" href="index.html"><img src="logo.png" alt="CF Logo"></a>
+    <nav aria-label="Main navigation">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="assignments.html">Assignments</a>
+                <ul class="dropdown">
+                    <li><a href="assignment1.html">Assignment 1</a></li>
+                    <li><a href="assignment2.html">Assignment 2</a></li>
+                    <li><a href="assignment3.html">Assignment 3</a></li>
+                    <li><a href="assignment4.html">Assignment 4</a></li>
+                    <li><a href="assignment5.html">Assignment 5</a></li>
+                    <li><a href="assignment6.html">Assignment 6</a></li>
+                    <li><a href="assignment7.html">Assignment 7</a></li>
+                    <li><a href="assignment9.html">Assignment 9</a></li>
+                    <li><a href="assignment13.html">Assignment 13</a></li>
+                    <li><a href="assignment14.html">Assignment 14</a></li>
+                </ul>
+            </li>
+            <li><a href="sites.html">Favorite Sites</a>
+                <ul class="dropdown">
+                    <li><a href="https://www.youtube.com/">YouTube</a></li>
+                    <li><a href="https://www.wikipedia.org/">Wikipedia</a></li>
+                </ul>
+            </li>
+            <li><a href="code.html">Programming Sites</a>
+                <ul class="dropdown">
+                    <li><a href="https://developer.mozilla.org/">MDN</a></li>
+                    <li><a href="https://www.w3schools.com/">W3Schools</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main>
+    <h1>Assignment 14 - Potion Shop</h1>
+<section id="potion-shop" aria-label="Potion Shop math game">
+  <div class="shop-banner">
+    <h2>Potion Shop</h2>
+    <div class="shelf" aria-hidden="true">🧪 🔮 💧 🌿</div>
+    <p>A shopkeeper's math challenge</p>
+  </div>
+  <div id="difficulty-screen" class="shop-screen">
+    <h3>Select a Difficulty</h3>
+    <p>Answer five questions. Each correct answer earns one point.</p>
+    <button class="mode-button" data-mode="Easy">🪙 Easy <span>Calculate change using subtraction.</span></button>
+    <button class="mode-button" data-mode="Medium">🧪 Medium <span>Calculate the cost of multiple potions using multiplication.</span></button>
+    <button class="mode-button" data-mode="Hard">⚗️ Hard <span>Measure potion ingredients using division and fractions.</span></button>
+  </div>
+  <div id="game-screen" class="shop-screen" hidden>
+    <div id="progress-info"><strong id="customer-number"></strong><strong id="score-display"></strong></div>
+    <div class="question-card">
+      <div id="potion-icon" aria-hidden="true"></div>
+      <h3 id="potion-name"></h3>
+      <p id="question-detail"></p>
+    </div>
+    <h3 id="question-text"></h3>
+    <div id="answers"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <button id="next-question" hidden>Next Customer</button>
+    <button id="return-menu" class="secondary">Return to Menu</button>
+  </div>
+  <div id="results-screen" class="shop-screen" hidden>
+    <h3>Shop Closed!</h3>
+    <p id="results-mode"></p>
+    <h3 id="final-percent"></h3>
+    <progress id="final-progress" max="100" value="0" aria-label="Final percentage"></progress>
+    <div class="results-row">
+      <div><strong id="correct-count" class="correct"></strong>Correct</div>
+      <div><strong id="incorrect-count" class="incorrect"></strong>Incorrect</div>
+      <div><strong>5</strong>Questions</div>
+    </div>
+    <p id="performance-message"></p>
+    <button id="play-again">Play Again</button>
+    <button id="change-difficulty" class="secondary">Change Difficulty</button>
+  </div>
+</section>
+</main>
+<footer>Website created by Cory Foraker for the Web Systems course at Daytona State College.</footer>
+<script>
+(function () {
+    const shop = document.getElementById('potion-shop');
+    const get = id => shop.querySelector('#' + id);
+    const potions = [
+        {name: 'Healing Potion', icon: '🧪'},
+        {name: 'Night Sight', icon: '🔮'},
+        {name: 'Water Breathing', icon: '💧'},
+        {name: 'Fleetfoot Tonic', icon: '🌿'},
+        {name: 'Ember Ward', icon: '🔥'}
+    ];
+    const totalQuestions = 5;
+    let difficulty = 'Easy';
+    let customer = 1;
+    let score = 0;
+    let currentQuestion;
+    let answered = false;
+
+    function random(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function showScreen(id) {
+        ['difficulty-screen', 'game-screen', 'results-screen'].forEach(function (screen) {
+            get(screen).hidden = screen !== id;
+        });
+    }
+
+    function startGame(mode) {
+        difficulty = mode;
+        customer = 1;
+        score = 0;
+        showScreen('game-screen');
+        loadQuestion();
+    }
+
+    function makeQuestion() {
+        const potion = potions[random(0, potions.length - 1)];
+        let detail, question, answer, equation, unit;
+        if (difficulty === 'Easy') {
+            const price = random(3, 16);
+            const paid = price + random(2, 15);
+            detail = 'The potion costs ' + price + ' gold. The customer pays ' + paid + ' gold.';
+            question = 'How much change should you return?';
+            answer = paid - price;
+            equation = paid + ' − ' + price + ' = ' + answer;
+            unit = 'gold';
+        } else if (difficulty === 'Medium') {
+            const price = random(3, 12);
+            const quantity = random(2, 9);
+            detail = 'The customer wants ' + quantity + ' potions. Each costs ' + price + ' gold.';
+            question = 'What is the total cost?';
+            answer = price * quantity;
+            equation = quantity + ' × ' + price + ' = ' + answer;
+            unit = 'gold';
+        } else {
+            const denominator = random(2, 5);
+            const amount = random(2, 8);
+            const total = denominator * amount;
+            unit = 'cups';
+            if (random(0, 1) === 0) {
+                detail = 'You have ' + total + ' cups of ingredients to divide evenly among ' + denominator + ' potions.';
+                question = 'How many cups does each potion receive?';
+                answer = amount;
+                equation = total + ' ÷ ' + denominator + ' = ' + answer;
+            } else {
+                const numerator = random(1, denominator - 1);
+                detail = 'You have ' + total + ' cups of ingredients. A potion requires ' + numerator + '/' + denominator + ' of the supply.';
+                question = 'How many cups are needed?';
+                answer = numerator * amount;
+                equation = total + ' × ' + numerator + '/' + denominator + ' = ' + answer;
+            }
+        }
+        const choices = [answer];
+        while (choices.length < 3) {
+            const choice = Math.max(1, answer + random(-5, 5));
+            if (!choices.includes(choice)) choices.push(choice);
+        }
+        for (let i = choices.length - 1; i > 0; i--) {
+            const j = random(0, i);
+            [choices[i], choices[j]] = [choices[j], choices[i]];
+        }
+        return {potion, detail, question, answer, equation, unit, choices};
+    }
+
+    function loadQuestion() {
+        answered = false;
+        currentQuestion = makeQuestion();
+        get('customer-number').textContent = difficulty + ' | Customer ' + customer + ' of ' + totalQuestions;
+        get('score-display').textContent = 'Score: ' + score + '/' + totalQuestions;
+        get('potion-icon').textContent = currentQuestion.potion.icon;
+        get('potion-name').textContent = currentQuestion.potion.name;
+        get('question-detail').textContent = currentQuestion.detail;
+        get('question-text').textContent = currentQuestion.question;
+        get('feedback').textContent = '';
+        get('feedback').className = '';
+        get('next-question').hidden = true;
+        get('answers').replaceChildren();
+        currentQuestion.choices.forEach(function (choice) {
+            const button = document.createElement('button');
+            button.textContent = choice + ' ' + currentQuestion.unit;
+            button.addEventListener('click', function () { checkAnswer(choice, button); });
+            if (choice === currentQuestion.answer) button.dataset.correct = 'true';
+            get('answers').appendChild(button);
+        });
+        get('answers').querySelector('button').focus();
+    }
+
+    function checkAnswer(choice, button) {
+        if (answered) return;
+        answered = true;
+        const correct = choice === currentQuestion.answer;
+        if (correct) score++;
+        get('score-display').textContent = 'Score: ' + score + '/' + totalQuestions;
+        get('feedback').className = correct ? 'correct' : 'incorrect';
+        get('feedback').textContent = (correct ? 'Correct! ' : 'Incorrect. ') + currentQuestion.equation + ' ' + currentQuestion.unit + '.';
+        get('answers').querySelectorAll('button').forEach(function (answerButton) {
+            answerButton.disabled = true;
+            if (answerButton.dataset.correct === 'true') answerButton.classList.add('correct-answer');
+        });
+        if (!correct) button.classList.add('wrong-answer');
+        get('next-question').textContent = customer === totalQuestions ? 'View Results' : 'Next Customer';
+        get('next-question').hidden = false;
+        get('next-question').focus();
+    }
+
+    function showResults() {
+        const percentage = Math.round(score / totalQuestions * 100);
+        get('results-mode').textContent = 'Difficulty: ' + difficulty;
+        get('final-percent').textContent = percentage + '%';
+        get('final-progress').value = percentage;
+        get('correct-count').textContent = score;
+        get('incorrect-count').textContent = totalQuestions - score;
+        get('performance-message').textContent = score === totalQuestions ? 'Excellent! You are a master shopkeeper.' : score >= 3 ? 'Good job! Keep practicing.' : 'Keep practicing to improve your math skills.';
+        showScreen('results-screen');
+        get('play-again').focus();
+    }
+
+    function returnToMenu() {
+        showScreen('difficulty-screen');
+        shop.querySelector('.mode-button').focus();
+    }
+
+    shop.querySelectorAll('.mode-button').forEach(function (button) {
+        button.addEventListener('click', function () { startGame(button.dataset.mode); });
+    });
+    get('next-question').addEventListener('click', function () {
+        if (!answered) return;
+        if (customer === totalQuestions) showResults();
+        else { customer++; loadQuestion(); }
+    });
+    get('play-again').addEventListener('click', function () { startGame(difficulty); });
+    get('change-difficulty').addEventListener('click', returnToMenu);
+    get('return-menu').addEventListener('click', returnToMenu);
+})();
+</script>
+</body>
+</html>
